@@ -936,11 +936,11 @@ body.sparkler-active {
     animation: fadeIn 0.4s ease;
 }
 
-/* ----------------- GREETING CARD & POLAROID SECTION ----------------- */
+/* ----------------- GREETING CARD / HEARTFELT LETTER ----------------- */
 .wish-card-section {
     display: grid;
-    grid-template-columns: 1.2fr 0.95fr 0.85fr;
-    gap: 1.5rem;
+    grid-template-columns: 1.2fr 0.8fr;
+    gap: 2rem;
     margin-bottom: 3rem;
     align-items: start;
 }
@@ -949,210 +949,6 @@ body.sparkler-active {
     .wish-card-section {
         grid-template-columns: 1fr;
     }
-}
-
-/* Polaroid Keepsake Frame */
-.polaroid-frame {
-    background: #ffffff;
-    border-radius: 12px;
-    padding: 1.2rem 1.2rem 1.4rem;
-    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4), 0 0 20px rgba(251, 191, 36, 0.15);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    position: relative;
-    transform: rotate(-1.5deg);
-    transition: transform 0.4s ease, box-shadow 0.4s ease;
-    max-width: 320px;
-    width: 100%;
-    margin: 0 auto;
-    align-self: start;
-    gap: 0.75rem;
-}
-
-.polaroid-frame:hover {
-    transform: rotate(0deg) scale(1.03) translateY(-4px);
-    box-shadow: 0 25px 50px rgba(0, 0, 0, 0.5), 0 0 30px rgba(236, 72, 153, 0.3);
-}
-
-.polaroid-pin {
-    position: absolute;
-    top: -14px;
-    left: 50%;
-    transform: translateX(-50%);
-    font-size: 1.5rem;
-    filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3));
-    z-index: 10;
-}
-
-.polaroid-photo {
-    width: 100%;
-    height: 250px;
-    background: linear-gradient(135deg, #fce7f3 0%, #ede9fe 100%);
-    border-radius: 6px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    overflow: hidden;
-    box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.1);
-    position: relative;
-    cursor: pointer;
-}
-
-.polaroid-emoji {
-    font-size: 4.8rem;
-    animation: avatarBounce 3s infinite ease-in-out;
-    filter: drop-shadow(0 6px 12px rgba(0,0,0,0.2));
-}
-
-@keyframes avatarBounce {
-    0%, 100% { transform: translateY(0) scale(1); }
-    50% { transform: translateY(-8px) scale(1.08); }
-}
-
-.polaroid-img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: center 20%;
-}
-
-.polaroid-caption {
-    font-family: var(--font-handwriting);
-    font-size: 1.6rem;
-    font-weight: 700;
-    color: #1e1b4b;
-    margin-top: 0.15rem;
-    text-align: center;
-}
-
-.polaroid-tools {
-    display: flex;
-    gap: 0.45rem;
-    margin-top: 0.15rem;
-    width: 100%;
-    justify-content: center;
-    flex-wrap: wrap;
-}
-
-.polaroid-btn {
-    background: rgba(0, 0, 0, 0.06);
-    border: 1px solid rgba(0, 0, 0, 0.12);
-    color: #475569;
-    font-family: var(--font-heading);
-    font-weight: 700;
-    font-size: 0.75rem;
-    padding: 0.35rem 0.75rem;
-    border-radius: 20px;
-    cursor: pointer;
-    transition: all 0.2s;
-    display: inline-flex;
-    align-items: center;
-    gap: 0.3rem;
-}
-
-.polaroid-btn:hover {
-    background: var(--primary);
-    color: white;
-    border-color: var(--primary);
-    transform: translateY(-1px);
-}
-
-.polaroid-btn.download-btn {
-    background: linear-gradient(135deg, #10b981, #059669);
-    color: white;
-    border: none;
-    font-weight: 800;
-}
-
-.polaroid-btn.download-btn:hover {
-    background: linear-gradient(135deg, #059669, #047857);
-    box-shadow: 0 4px 15px rgba(16, 185, 129, 0.4);
-}
-
-/* Polaroid Frame Variations */
-.polaroid-frame.frame-gold {
-    background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 40%, #fde68a 100%);
-    border: 2px solid #f59e0b;
-    box-shadow: 0 20px 45px rgba(245, 158, 11, 0.35), 0 0 25px rgba(251, 191, 36, 0.4);
-}
-
-.polaroid-frame.frame-gold .polaroid-caption {
-    color: #92400e;
-    text-shadow: 0 1px 1px rgba(255, 255, 255, 0.8);
-}
-
-.polaroid-frame.frame-neon {
-    background: #090d16;
-    border: 2px solid #38bdf8;
-    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.8), 0 0 30px rgba(56, 189, 248, 0.5), inset 0 0 15px rgba(236, 72, 153, 0.3);
-}
-
-.polaroid-frame.frame-neon .polaroid-caption {
-    color: #38bdf8;
-    text-shadow: 0 0 10px rgba(56, 189, 248, 0.8);
-}
-
-.polaroid-frame.frame-blossom {
-    background: linear-gradient(135deg, #fff1f2 0%, #ffe4e6 50%, #fecdd3 100%);
-    border: 2px solid #fb7185;
-    box-shadow: 0 20px 45px rgba(244, 63, 94, 0.25);
-}
-
-.polaroid-frame.frame-blossom .polaroid-caption {
-    color: #9f1239;
-}
-
-/* Sticker Overlay On Photo */
-.polaroid-sticker-overlay {
-    position: absolute;
-    top: 6px;
-    right: 8px;
-    font-size: 2.8rem;
-    filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.4));
-    cursor: pointer;
-    z-index: 15;
-    display: none;
-    animation: stickerPop 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
-    user-select: none;
-}
-
-.polaroid-sticker-overlay.active {
-    display: block;
-}
-
-@keyframes stickerPop {
-    0% { transform: scale(0) rotate(-25deg); opacity: 0; }
-    100% { transform: scale(1) rotate(0deg); opacity: 1; }
-}
-
-/* Stickers Picker Row */
-.polaroid-stickers-row {
-    display: flex;
-    justify-content: center;
-    gap: 0.4rem;
-    margin-top: 0.5rem;
-    width: 100%;
-}
-
-.sticker-btn {
-    background: rgba(0, 0, 0, 0.05);
-    border: 1px solid rgba(0, 0, 0, 0.12);
-    border-radius: 50%;
-    width: 32px;
-    height: 32px;
-    font-size: 1.1rem;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    transition: all 0.2s;
-}
-
-.sticker-btn:hover {
-    transform: scale(1.25) translateY(-2px);
-    background: rgba(236, 72, 153, 0.18);
-    border-color: var(--primary);
 }
 
 /* Sparkler Wand Active State */
@@ -1644,8 +1440,8 @@ footer a {
         grid-template-columns: 1fr;
         gap: 2rem;
     }
-    .parchment-letter, .polaroid-frame, .side-celebration-panel {
-        max-width: 480px;
+    .parchment-letter, .side-celebration-panel {
+        max-width: 520px;
         width: 100%;
         margin: 0 auto;
     }
@@ -1816,46 +1612,6 @@ footer a {
         justify-content: center;
         padding: 0.75rem 1.25rem;
         font-size: 0.92rem;
-    }
-
-    /* Polaroid Card & Tools */
-    .polaroid-frame {
-        max-width: 280px;
-        width: 100%;
-        padding: 1rem 1rem 1.25rem;
-    }
-
-    .polaroid-photo {
-        height: 180px;
-    }
-
-    .polaroid-tools {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 0.45rem;
-        width: 100%;
-    }
-
-    .polaroid-btn {
-        width: 100%;
-        justify-content: center;
-        padding: 0.55rem 0.4rem;
-        font-size: 0.82rem;
-        -webkit-tap-highlight-color: transparent;
-        touch-action: manipulation;
-        user-select: none;
-        -webkit-user-select: none;
-        position: relative;
-    }
-
-    .polaroid-stickers-row {
-        gap: 0.35rem;
-    }
-
-    .sticker-btn {
-        min-width: 38px;
-        min-height: 38px;
-        font-size: 1.35rem;
     }
 
     /* Modal */

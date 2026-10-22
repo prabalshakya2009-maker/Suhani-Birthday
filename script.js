@@ -8,7 +8,7 @@
  * 3. Dual Particle Engine: Confetti, Themed Emojis, Name Letter Flakes & Aerial Fireworks
  * 4. Realistic Floating Balloon Physics with Heart/Star/Classic Shapes & Tap-to-Pop
  * 5. Animated Golden Cake Knife & Detachable Cream Slice Cutting
- * 6. Keepsake Vintage Polaroid Memory Frame with Photo Upload & Avatar Cycler
+ * 6. Heartfelt Parchment Card & Lucky Birthday Fortune Gift
  * 7. 3D Tilt Card Micro-Interactions & Fairy Dust Cursor Sparkle Trails
  * 8. Dynamic URL Sharing & High-Contrast Multi-Theme Engine
  * ===================================================================
@@ -53,29 +53,15 @@ document.addEventListener('DOMContentLoaded', () => {
     const inputSender = document.getElementById('inputSender');
     const inputMessage = document.getElementById('inputMessage');
     const selectTheme = document.getElementById('selectTheme');
-    const inputPhoto = document.getElementById('inputPhoto');
-    const modalPhotoUpload = document.getElementById('modalPhotoUpload');
     const shareLinkInput = document.getElementById('shareLinkInput');
     const btnCopyLink = document.getElementById('btnCopyLink');
 
-    // New Controls & Elements
+    // Controls & Elements
     const btnSparklerToggle = document.getElementById('btnSparklerToggle');
     const btnBlastConfetti = document.getElementById('btnBlastConfetti');
-    const polaroidStickerOverlay = document.getElementById('polaroidStickerOverlay');
-    const btnChangeFrame = document.getElementById('btnChangeFrame');
-    const btnDownloadCard = document.getElementById('btnDownloadCard');
-    const cardExportCanvas = document.getElementById('cardExportCanvas');
     const balloonComboBadge = document.getElementById('balloonComboBadge');
     const bestStreakEl = document.getElementById('bestStreak');
-    const stickerBtns = document.querySelectorAll('.sticker-btn');
     const presetPills = document.querySelectorAll('.preset-pill');
-
-    // Polaroid Elements
-    const polaroidCard = document.getElementById('polaroidCard');
-    const polaroidEmoji = document.getElementById('polaroidEmoji');
-    const polaroidImg = document.getElementById('polaroidImg');
-    const btnChangeAvatar = document.getElementById('btnChangeAvatar');
-    const photoUpload = document.getElementById('photoUpload');
 
     // State Variables
     let poppedBalloons = 0;
@@ -97,207 +83,19 @@ document.addEventListener('DOMContentLoaded', () => {
     let lastPopTime = 0;
     let comboBadgeTimer = null;
     let bestStreak = parseInt(localStorage.getItem('birthday_best_streak') || '0', 10);
-    const frameStyles = ['', 'frame-gold', 'frame-neon', 'frame-blossom'];
-    let currentFrameIdx = 0;
-    let currentSticker = '';
-
-    const avatars = ['👑', '🎂', '🥳', '💖', '🦄', '🐱', '⭐', '🎈', '🍰'];
-    let currentAvatarIdx = 0;
-
-    // Multi-Layer Bulletproof Storage Engine for Celebration Photo
-    // Survives: F5 reload on file:// (via window.name), restarts on GitHub Pages / web server (via localStorage & IndexedDB), and tab navigations
-    const PhotoStore = {
-        STORAGE_KEY: 'birthday_star_photo',
-        DB_NAME: 'BirthdayCelebrationDB',
-        STORE_NAME: 'assets',
-        KEY: 'celebration_photo',
-
-        save(photoData) {
-            if (!photoData) {
-                this.clear();
-                return;
-            }
-
-            // Layer 1: window.name (100% immune to file:/// origin clears in Chromium upon F5 reload)
-            try {
-                let sessionState = {};
-                if (window.name && window.name.startsWith('{')) {
-                    try { sessionState = JSON.parse(window.name); } catch (e) { sessionState = {}; }
-                }
-                sessionState[this.STORAGE_KEY] = photoData;
-                window.name = JSON.stringify(sessionState);
-            } catch (e) {}
-
-            // Layer 2: localStorage (Persistent across browser restarts on web server / GitHub Pages)
-            try {
-                localStorage.setItem(this.STORAGE_KEY, photoData);
-            } catch (e) {}
-
-            // Layer 3: sessionStorage (Current tab session storage)
-            try {
-                sessionStorage.setItem(this.STORAGE_KEY, photoData);
-            } catch (e) {}
-
-            // Layer 4: IndexedDB (High-capacity persistent storage in browser)
-            try {
-                this.saveToIndexedDB(photoData).catch(() => {});
-            } catch (e) {}
-        },
-
-        getSync() {
-            // Check window.name first (fastest and immune to file:/// origin clears)
-            try {
-                if (window.name && window.name.startsWith('{')) {
-                    const sessionState = JSON.parse(window.name);
-                    if (sessionState && sessionState[this.STORAGE_KEY]) {
-                        return sessionState[this.STORAGE_KEY];
-                    }
-                }
-            } catch (e) {}
-
-            // Check localStorage
-            try {
-                const lsPhoto = localStorage.getItem(this.STORAGE_KEY);
-                if (lsPhoto) return lsPhoto;
-            } catch (e) {}
-
-            // Check sessionStorage
-            try {
-                const ssPhoto = sessionStorage.getItem(this.STORAGE_KEY);
-                if (ssPhoto) return ssPhoto;
-            } catch (e) {}
-
-            return null;
-        },
-
-        async getAsync() {
-            const syncVal = this.getSync();
-            if (syncVal) return syncVal;
-
-            try {
-                const idbVal = await this.getFromIndexedDB();
-                if (idbVal) {
-                    this.save(idbVal);
-                    return idbVal;
-                }
-            } catch (e) {}
-
-            return null;
-        },
-
-        clear() {
-            try {
-                if (window.name && window.name.startsWith('{')) {
-                    const sessionState = JSON.parse(window.name);
-                    delete sessionState[this.STORAGE_KEY];
-                    window.name = JSON.stringify(sessionState);
-                }
-            } catch (e) {}
-            try { localStorage.removeItem(this.STORAGE_KEY); } catch (e) {}
-            try { sessionStorage.removeItem(this.STORAGE_KEY); } catch (e) {}
-            try { this.clearIndexedDB(); } catch (e) {}
-        },
-
-        openDB() {
-            return new Promise((resolve, reject) => {
-                if (!window.indexedDB) return reject(new Error('IndexedDB not supported'));
-                try {
-                    const req = indexedDB.open(this.DB_NAME, 1);
-                    req.onupgradeneeded = (e) => {
-                        const db = e.target.result;
-                        if (!db.objectStoreNames.contains(this.STORE_NAME)) {
-                            db.createObjectStore(this.STORE_NAME);
-                        }
-                    };
-                    req.onsuccess = () => resolve(req.result);
-                    req.onerror = () => reject(req.error);
-                } catch (e) {
-                    reject(e);
-                }
-            });
-        },
-
-        async saveToIndexedDB(data) {
-            const db = await this.openDB();
-            return new Promise((resolve, reject) => {
-                try {
-                    const tx = db.transaction(this.STORE_NAME, 'readwrite');
-                    const store = tx.objectStore(this.STORE_NAME);
-                    const req = store.put(data, this.KEY);
-                    req.onsuccess = () => resolve();
-                    req.onerror = () => reject(req.error);
-                } catch (e) {
-                    reject(e);
-                }
-            });
-        },
-
-        async getFromIndexedDB() {
-            const db = await this.openDB();
-            return new Promise((resolve, reject) => {
-                try {
-                    const tx = db.transaction(this.STORE_NAME, 'readonly');
-                    const store = tx.objectStore(this.STORE_NAME);
-                    const req = store.get(this.KEY);
-                    req.onsuccess = () => resolve(req.result || null);
-                    req.onerror = () => reject(req.error);
-                } catch (e) {
-                    reject(e);
-                }
-            });
-        },
-
-        async clearIndexedDB() {
-            try {
-                const db = await this.openDB();
-                const tx = db.transaction(this.STORE_NAME, 'readwrite');
-                tx.objectStore(this.STORE_NAME).delete(this.KEY);
-            } catch (e) {}
+    // Clean up any previously stored photo/sticker data
+    try {
+        ['birthday_star_photo', 'birthday_custom_photo', 'birthday_sticker'].forEach(k => {
+            try { localStorage.removeItem(k); } catch (e) {}
+            try { sessionStorage.removeItem(k); } catch (e) {}
+        });
+        if (window.name && window.name.startsWith('{')) {
+            const sessionState = JSON.parse(window.name);
+            delete sessionState['birthday_star_photo'];
+            delete sessionState['birthday_custom_photo'];
+            window.name = JSON.stringify(sessionState);
         }
-    };
-
-    function displayCelebrationPhoto(src) {
-        if (!polaroidImg) return;
-        if (!src) {
-            polaroidImg.src = '';
-            polaroidImg.style.display = 'none';
-            if (polaroidEmoji) polaroidEmoji.style.display = 'block';
-            return;
-        }
-
-        polaroidImg.onload = () => {
-            polaroidImg.style.display = 'block';
-            if (polaroidEmoji) polaroidEmoji.style.display = 'none';
-        };
-
-        polaroidImg.onerror = () => {
-            polaroidImg.style.display = 'none';
-            if (polaroidEmoji) polaroidEmoji.style.display = 'block';
-        };
-
-        polaroidImg.src = src;
-        polaroidImg.style.display = 'block';
-        if (polaroidEmoji) polaroidEmoji.style.display = 'none';
-    }
-
-    function tryLoadLocalFolderPhoto() {
-        const candidateFiles = ['photo.jpg', 'photo.png', 'photo.jpeg'];
-        function tryCandidate(index) {
-            if (index >= candidateFiles.length) {
-                displayCelebrationPhoto('');
-                return;
-            }
-            const testImg = new Image();
-            testImg.onload = () => {
-                displayCelebrationPhoto(candidateFiles[index]);
-            };
-            testImg.onerror = () => {
-                tryCandidate(index + 1);
-            };
-            testImg.src = candidateFiles[index];
-        }
-        tryCandidate(0);
-    }
+    } catch (e) {}
 
     // --- 1. PERSONALIZATION & URL PARSING ---
     function initPersonalization() {
@@ -341,62 +139,6 @@ document.addEventListener('DOMContentLoaded', () => {
         // Best streak restoration
         if (bestStreakEl) bestStreakEl.textContent = bestStreak;
 
-        let photoParam = params.get('photo') || params.get('img') || '';
-        if (!photoParam && window.location.hash.includes('photo=')) {
-            try {
-                const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ''));
-                photoParam = hashParams.get('photo') || '';
-            } catch (e) {}
-        }
-        if (photoParam.startsWith('data:') && photoParam.includes(' ')) {
-            photoParam = photoParam.replace(/ /g, '+');
-        }
-
-        if (photoParam) {
-            displayCelebrationPhoto(photoParam);
-            PhotoStore.save(photoParam);
-            if (inputPhoto) inputPhoto.value = photoParam;
-        } else {
-            let syncPhoto = PhotoStore.getSync();
-            if (syncPhoto) {
-                if (syncPhoto.startsWith('data:') && syncPhoto.includes(' ')) {
-                    syncPhoto = syncPhoto.replace(/ /g, '+');
-                }
-                displayCelebrationPhoto(syncPhoto);
-                if (inputPhoto && !syncPhoto.startsWith('data:')) {
-                    inputPhoto.value = syncPhoto;
-                }
-            } else {
-                PhotoStore.getAsync().then(asyncPhoto => {
-                    if (asyncPhoto) {
-                        if (asyncPhoto.startsWith('data:') && asyncPhoto.includes(' ')) {
-                            asyncPhoto = asyncPhoto.replace(/ /g, '+');
-                        }
-                        displayCelebrationPhoto(asyncPhoto);
-                        if (inputPhoto && !asyncPhoto.startsWith('data:')) {
-                            inputPhoto.value = asyncPhoto;
-                        }
-                    } else {
-                        tryLoadLocalFolderPhoto();
-                    }
-                }).catch(() => {
-                    tryLoadLocalFolderPhoto();
-                });
-            }
-        }
-
-        // Check local saved sticker
-        try {
-            const savedSticker = localStorage.getItem('birthday_sticker');
-            if (savedSticker && polaroidStickerOverlay) {
-                currentSticker = savedSticker;
-                polaroidStickerOverlay.textContent = savedSticker;
-                polaroidStickerOverlay.classList.add('active');
-            }
-        } catch (e) {
-            // LocalStorage fallback
-        }
-
         updateShareLink();
     }
 
@@ -419,7 +161,6 @@ document.addEventListener('DOMContentLoaded', () => {
             const senderVal = inputSender.value.trim();
             const msgVal = inputMessage.value.trim();
             const themeVal = selectTheme.value;
-            const photoVal = inputPhoto ? inputPhoto.value.trim() : '';
 
             if (nameVal) url.searchParams.set('name', nameVal);
             if (ageVal) url.searchParams.set('age', ageVal);
@@ -427,12 +168,6 @@ document.addEventListener('DOMContentLoaded', () => {
             if (msgVal) url.searchParams.set('msg', msgVal);
             if (themeVal && themeVal !== 'galaxy') {
                 url.searchParams.set('theme', themeVal);
-            }
-            if (photoVal) {
-                // If it's a web URL or compact string, include in URL parameters
-                if (!photoVal.startsWith('data:') || photoVal.length < 2500) {
-                    url.searchParams.set('photo', photoVal);
-                }
             }
 
             shareLinkInput.value = isHttp ? url.toString() : `?${url.searchParams.toString()}`;
@@ -488,20 +223,6 @@ document.addEventListener('DOMContentLoaded', () => {
             applyTheme(selectTheme.value);
         });
     });
-
-    if (inputPhoto) {
-        inputPhoto.addEventListener('input', () => {
-            const val = inputPhoto.value.trim();
-            if (val) {
-                displayCelebrationPhoto(val);
-                PhotoStore.save(val);
-            } else {
-                displayCelebrationPhoto('');
-                PhotoStore.clear();
-            }
-            updateShareLink();
-        });
-    }
 
     // Copy Link Action
     btnCopyLink.addEventListener('click', () => {
@@ -794,343 +515,6 @@ document.addEventListener('DOMContentLoaded', () => {
             showToast("🍰 Fresh cake slice served! Enjoy!");
         }, 500);
     });
-
-    // --- 4. POLAROID CELEBRATION PHOTO & AVATAR CYCLER ---
-    if (btnChangeAvatar) {
-        btnChangeAvatar.addEventListener('click', () => {
-            currentAvatarIdx = (currentAvatarIdx + 1) % avatars.length;
-            if (polaroidEmoji) {
-                polaroidEmoji.textContent = avatars[currentAvatarIdx];
-                polaroidEmoji.style.display = 'block';
-            }
-            displayCelebrationPhoto('');
-            if (inputPhoto) inputPhoto.value = '';
-            PhotoStore.clear();
-            updateShareLink();
-            if (window.birthdayAudio) window.birthdayAudio.playBubbleSound();
-            showToast(`Avatar updated: ${avatars[currentAvatarIdx]}`);
-        });
-    }
-
-    // Unified photo processor with canvas downsampling for fast mobile memory and clean storage
-    function processAndApplyPhoto(file) {
-        if (!file) return;
-
-        // Mobile-friendly image format detection (handles camera captures where type is empty or HEIC)
-        const isImage = (file.type && file.type.startsWith('image/')) ||
-                        !file.type ||
-                        /\.(jpe?g|png|gif|webp|heic|heif|bmp|svg)$/i.test(file.name || '');
-        if (!isImage) {
-            showToast('⚠️ Please select a valid image file');
-            return;
-        }
-
-        function renderAndSave(imgSource) {
-            const canvas = document.createElement('canvas');
-            let w = imgSource.width || 380;
-            let h = imgSource.height || 380;
-            const maxDim = 380;
-            if (w > maxDim || h > maxDim) {
-                if (w > h) {
-                    h = Math.round((h * maxDim) / w);
-                    w = maxDim;
-                } else {
-                    w = Math.round((w * maxDim) / h);
-                    h = maxDim;
-                }
-            }
-            canvas.width = w;
-            canvas.height = h;
-            const ctx = canvas.getContext('2d');
-            ctx.drawImage(imgSource, 0, 0, w, h);
-            const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.80);
-
-            displayCelebrationPhoto(compressedDataUrl);
-            PhotoStore.save(compressedDataUrl);
-
-            if (inputPhoto) {
-                inputPhoto.value = compressedDataUrl.length < 2500 ? compressedDataUrl : '';
-            }
-
-            updateShareLink();
-
-            if (window.birthdayAudio) window.birthdayAudio.playPartyPopperSound();
-            triggerConfettiBurst(window.innerWidth / 2, window.innerHeight / 2, 40);
-            showToast("📸 Photo saved permanently in celebration frame! ✨");
-        }
-
-        // Memory-safe loading for mobile devices using Blob URL with FileReader fallback
-        if (window.URL && window.URL.createObjectURL) {
-            const blobUrl = window.URL.createObjectURL(file);
-            const img = new Image();
-            img.onload = () => {
-                window.URL.revokeObjectURL(blobUrl);
-                renderAndSave(img);
-            };
-            img.onerror = () => {
-                window.URL.revokeObjectURL(blobUrl);
-                // Fallback to FileReader
-                const reader = new FileReader();
-                reader.onload = (e) => {
-                    const fallbackImg = new Image();
-                    fallbackImg.onload = () => renderAndSave(fallbackImg);
-                    fallbackImg.src = e.target.result;
-                };
-                reader.readAsDataURL(file);
-            };
-            img.src = blobUrl;
-        } else {
-            const reader = new FileReader();
-            reader.onload = (e) => {
-                const img = new Image();
-                img.onload = () => renderAndSave(img);
-                img.src = e.target.result;
-            };
-            reader.readAsDataURL(file);
-        }
-    }
-
-    if (photoUpload) {
-        photoUpload.addEventListener('change', (e) => {
-            const file = e.target.files && e.target.files[0];
-            if (file) {
-                processAndApplyPhoto(file);
-                photoUpload.value = ''; // Reset so mobile can re-select same file
-            }
-        });
-    }
-
-    if (modalPhotoUpload) {
-        modalPhotoUpload.addEventListener('change', (e) => {
-            const file = e.target.files && e.target.files[0];
-            if (file) {
-                processAndApplyPhoto(file);
-                modalPhotoUpload.value = ''; // Reset for mobile re-selection
-                showToast("📸 Photo loaded & saved permanently!");
-            }
-        });
-    }
-
-    // Sticker Picker & Remover
-    stickerBtns.forEach(btn => {
-        btn.addEventListener('click', () => {
-            const sticker = btn.getAttribute('data-sticker');
-            currentSticker = sticker;
-            if (polaroidStickerOverlay) {
-                polaroidStickerOverlay.textContent = sticker;
-                polaroidStickerOverlay.classList.add('active');
-            }
-            try { localStorage.setItem('birthday_sticker', sticker); } catch (e) {}
-            if (window.birthdayAudio) window.birthdayAudio.playBubbleSound();
-            showToast(`Added sticker: ${sticker}! Click sticker to remove.`);
-        });
-    });
-
-    if (polaroidStickerOverlay) {
-        polaroidStickerOverlay.addEventListener('click', () => {
-            currentSticker = '';
-            polaroidStickerOverlay.classList.remove('active');
-            polaroidStickerOverlay.textContent = '';
-            try { localStorage.removeItem('birthday_sticker'); } catch (e) {}
-            if (window.birthdayAudio) window.birthdayAudio.playBubbleSound();
-            showToast("Sticker removed");
-        });
-    }
-
-    // Frame Style Switcher
-    if (btnChangeFrame) {
-        btnChangeFrame.addEventListener('click', () => {
-            polaroidCard.classList.remove('frame-gold', 'frame-neon', 'frame-blossom');
-            currentFrameIdx = (currentFrameIdx + 1) % frameStyles.length;
-            const nextFrame = frameStyles[currentFrameIdx];
-            if (nextFrame) polaroidCard.classList.add(nextFrame);
-            if (window.birthdayAudio) window.birthdayAudio.playBubbleSound();
-            const frameNames = ["Classic Polaroid", "Golden Luxe", "Cyberpunk Neon", "Romantic Blossom"];
-            showToast(`Frame: ${frameNames[currentFrameIdx]} ✨`);
-        });
-    }
-
-    // Keepsake Card High-Res PNG Generator & Download
-    if (btnDownloadCard) {
-        btnDownloadCard.addEventListener('click', exportKeepsakeCard);
-    }
-
-    function exportKeepsakeCard() {
-        if (!cardExportCanvas) return;
-        const ctx = cardExportCanvas.getContext('2d');
-        const w = cardExportCanvas.width; // 800
-        const h = cardExportCanvas.height; // 960
-
-        // 1. Festive Background Gradient based on theme
-        const theme = selectTheme.value;
-        const bgGrad = ctx.createLinearGradient(0, 0, w, h);
-        if (theme === 'rosegold') {
-            bgGrad.addColorStop(0, '#fff1f2');
-            bgGrad.addColorStop(0.5, '#fecdd3');
-            bgGrad.addColorStop(1, '#fda4af');
-        } else if (theme === 'carnival') {
-            bgGrad.addColorStop(0, '#0284c7');
-            bgGrad.addColorStop(0.5, '#0369a1');
-            bgGrad.addColorStop(1, '#0f172a');
-        } else {
-            bgGrad.addColorStop(0, '#1e1b4b');
-            bgGrad.addColorStop(0.5, '#0f172a');
-            bgGrad.addColorStop(1, '#030712');
-        }
-        ctx.fillStyle = bgGrad;
-        ctx.fillRect(0, 0, w, h);
-
-        // Decorative background stars
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.25)';
-        for (let i = 0; i < 40; i++) {
-            const sx = (i * 137.5) % w;
-            const sy = (i * 223.7) % h;
-            const sr = (i % 3) + 1;
-            ctx.beginPath();
-            ctx.arc(sx, sy, sr, 0, Math.PI * 2);
-            ctx.fill();
-        }
-
-        // 2. Decorative Gold / Accent Frame Borders
-        ctx.strokeStyle = '#fbbf24';
-        ctx.lineWidth = 4;
-        ctx.strokeRect(25, 25, w - 50, h - 50);
-        ctx.lineWidth = 1.5;
-        ctx.strokeRect(33, 33, w - 66, h - 66);
-
-        // Corner accents
-        ctx.font = '24px sans-serif';
-        ctx.textAlign = 'center';
-        ctx.fillText('✨', 48, 55);
-        ctx.fillText('✨', w - 48, 55);
-        ctx.fillText('✨', 48, h - 42);
-        ctx.fillText('✨', w - 48, h - 42);
-
-        // 3. Header Texts
-        const name = recipientNameEl.textContent || 'Bestie';
-        const ageText = ageBadgeEl.textContent ? ageBadgeEl.textContent.trim() : '';
-
-        ctx.font = 'bold 20px "Outfit", sans-serif';
-        ctx.fillStyle = '#fbbf24';
-        ctx.textAlign = 'center';
-        ctx.fillText('🎂 A SPECIAL BIRTHDAY CELEBRATION 🎂', w / 2, 75);
-
-        ctx.font = 'bold 44px "Outfit", sans-serif';
-        ctx.fillStyle = theme === 'rosegold' ? '#881337' : '#ffffff';
-        ctx.shadowColor = 'rgba(0,0,0,0.5)';
-        ctx.shadowBlur = 8;
-        ctx.fillText(`Happy Birthday, ${name}!`, w / 2, 130);
-        ctx.shadowBlur = 0;
-
-        if (ageText) {
-            ctx.font = 'bold 18px "Outfit", sans-serif';
-            ctx.fillStyle = '#f43f5e';
-            ctx.fillText(ageText, w / 2, 160);
-        }
-
-        // 4. Center Polaroid Frame
-        const pfX = (w - 280) / 2;
-        const pfY = 185;
-        const pfW = 280;
-        const pfH = 340;
-
-        ctx.fillStyle = '#ffffff';
-        ctx.shadowColor = 'rgba(0,0,0,0.35)';
-        ctx.shadowBlur = 18;
-        ctx.fillRect(pfX, pfY, pfW, pfH);
-        ctx.shadowBlur = 0;
-
-        const photoBoxX = pfX + 16;
-        const photoBoxY = pfY + 16;
-        const photoBoxW = pfW - 32;
-        const photoBoxH = 220;
-
-        ctx.fillStyle = '#f1f5f9';
-        ctx.fillRect(photoBoxX, photoBoxY, photoBoxW, photoBoxH);
-
-        // Draw photo or avatar
-        if (polaroidImg && polaroidImg.style.display !== 'none' && polaroidImg.src) {
-            try {
-                ctx.drawImage(polaroidImg, photoBoxX, photoBoxY, photoBoxW, photoBoxH);
-            } catch (e) {
-                ctx.font = '80px sans-serif';
-                ctx.fillText(polaroidEmoji.textContent || '👑', photoBoxX + photoBoxW / 2, photoBoxY + photoBoxH / 2 + 25);
-            }
-        } else {
-            ctx.font = '84px sans-serif';
-            ctx.textAlign = 'center';
-            ctx.textBaseline = 'middle';
-            ctx.fillText(polaroidEmoji.textContent || '👑', photoBoxX + photoBoxW / 2, photoBoxY + photoBoxH / 2);
-        }
-
-        // Draw sticker if present
-        if (currentSticker) {
-            ctx.font = '48px sans-serif';
-            ctx.textAlign = 'right';
-            ctx.textBaseline = 'alphabetic';
-            ctx.fillText(currentSticker, photoBoxX + photoBoxW - 8, photoBoxY + 50);
-        }
-
-        // Polaroid Caption
-        ctx.font = 'bold 28px "Caveat", cursive';
-        ctx.fillStyle = '#1e1b4b';
-        ctx.textAlign = 'center';
-        ctx.fillText('✨ Star of the Day ✨', pfX + pfW / 2, pfY + pfH - 28);
-
-        // 5. Heartfelt Wish Message Text
-        const wishMsg = letterBodyEl.textContent || '';
-        const sender = letterSignatureEl.textContent || 'With Love';
-
-        ctx.font = 'italic 19px "Outfit", sans-serif';
-        ctx.fillStyle = theme === 'rosegold' ? '#4c0519' : '#f8fafc';
-        ctx.textAlign = 'center';
-
-        function wrapText(context, text, x, y, maxWidth, lineHeight) {
-            const words = text.split(' ');
-            let line = '';
-            let curY = y;
-            for (let n = 0; n < words.length; n++) {
-                const testLine = line + words[n] + ' ';
-                const metrics = context.measureText(testLine);
-                if (metrics.width > maxWidth && n > 0) {
-                    context.fillText(line.trim(), x, curY);
-                    line = words[n] + ' ';
-                    curY += lineHeight;
-                } else {
-                    line = testLine;
-                }
-            }
-            context.fillText(line.trim(), x, curY);
-            return curY;
-        }
-
-        const lastY = wrapText(ctx, `"${wishMsg}"`, w / 2, 575, w - 160, 28);
-
-        // Signature
-        ctx.font = 'bold 32px "Caveat", cursive';
-        ctx.fillStyle = '#fbbf24';
-        ctx.fillText(sender, w / 2, Math.max(lastY + 45, 830));
-
-        ctx.font = '14px "Outfit", sans-serif';
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.45)';
-        ctx.fillText('Created with Birthday Magic ✨ • Keep Shining', w / 2, h - 45);
-
-        try {
-            const dataUrl = cardExportCanvas.toDataURL('image/png');
-            const a = document.createElement('a');
-            const safeName = name.toLowerCase().replace(/[^a-z0-9]/g, '-');
-            a.download = `happy-birthday-${safeName}-keepsake.png`;
-            a.href = dataUrl;
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
-            if (window.birthdayAudio) window.birthdayAudio.playPartyPopperSound();
-            showToast("📸 Keepsake Card saved to your device! ✨");
-        } catch (err) {
-            console.warn("Card export fallback:", err);
-            showToast("Saved! Right-click image to save.");
-        }
-    }
 
     // Sparkler Wand & Confetti Cannon Buttons in Navbar
     if (btnSparklerToggle) {
@@ -1539,7 +923,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Fairy dust cursor sparkles on move & Sparkler drawing
     window.addEventListener('pointerdown', (e) => {
-        if (isSparklerActive && !e.target.closest('button, select, input, textarea, a, .candle, .surprise-gift-slot, .entrance-card, .modal-content, .polaroid-tools, .cake-stage')) {
+        if (isSparklerActive && !e.target.closest('button, select, input, textarea, a, .candle, .surprise-gift-slot, .entrance-card, .modal-content, .cake-stage')) {
             isMouseDown = true;
             addSparklerPoint(e.clientX, e.clientY);
         }
@@ -1780,7 +1164,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Global tap/click to pop balloon (non-blocking for interactive controls)
     window.addEventListener('pointerdown', (e) => {
-        if (e.target.closest('button, select, input, textarea, a, .candle, .surprise-gift-slot, .entrance-card, .modal-content, .polaroid-tools, .polaroid-stickers-row, .cake-stage, .cheer-pill, .polaroid-photo')) {
+        if (e.target.closest('button, select, input, textarea, a, .candle, .surprise-gift-slot, .entrance-card, .modal-content, .cake-stage, .cheer-pill')) {
             return;
         }
 
@@ -1932,21 +1316,4 @@ document.addEventListener('DOMContentLoaded', () => {
     resizeCanvases();
     animationLoop();
     initPersonalization();
-
-    // Mobile app lifecycle listeners: guarantee photo persistence on pull-to-refresh or app-switch
-    window.addEventListener('pageshow', () => {
-        const photo = PhotoStore.getSync();
-        if (photo && polaroidImg && polaroidImg.style.display === 'none') {
-            displayCelebrationPhoto(photo);
-        }
-    });
-
-    document.addEventListener('visibilitychange', () => {
-        if (document.visibilityState === 'visible') {
-            const photo = PhotoStore.getSync();
-            if (photo && polaroidImg && polaroidImg.style.display === 'none') {
-                displayCelebrationPhoto(photo);
-            }
-        }
-    });
 });

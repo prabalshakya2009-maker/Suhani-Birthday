@@ -231,36 +231,6 @@
                 </div>
             </div>
 
-            <!-- Center: Keepsake Polaroid Photo Frame -->
-            <div class="polaroid-frame" id="polaroidCard">
-                <div class="polaroid-pin">📌</div>
-                <div class="polaroid-photo" id="polaroidPhoto">
-                    <span class="polaroid-emoji" id="polaroidEmoji">👑</span>
-                    <img id="polaroidImg" class="polaroid-img" style="display: none;" alt="Celebration photo">
-                    <div class="polaroid-sticker-overlay" id="polaroidStickerOverlay" title="Click to clear sticker"></div>
-                </div>
-
-                <!-- Celebratory Stickers Picker -->
-                <div class="polaroid-stickers-row" id="polaroidStickersRow" title="Add celebratory stickers to photo!">
-                    <button type="button" class="sticker-btn" data-sticker="🥳" title="Party Hat">🥳</button>
-                    <button type="button" class="sticker-btn" data-sticker="👑" title="Royal Crown">👑</button>
-                    <button type="button" class="sticker-btn" data-sticker="🕶️" title="Cool Sunglasses">🕶️</button>
-                    <button type="button" class="sticker-btn" data-sticker="🎀" title="Sparkle Bow">🎀</button>
-                    <button type="button" class="sticker-btn" data-sticker="⭐" title="Golden Star">⭐</button>
-                </div>
-
-                <div class="polaroid-caption" id="polaroidCaption">✨ Star of the Day ✨</div>
-                <div class="polaroid-tools">
-                    <button type="button" class="polaroid-btn" id="btnChangeAvatar" title="Change Celebration Avatar">🎭 Avatar</button>
-                    <button type="button" class="polaroid-btn" id="btnChangeFrame" title="Change Frame Border Style">🖼️ Frame</button>
-                    <label class="polaroid-btn upload-btn" for="photoUpload" title="Upload your photo">
-                        📷 Photo
-                        <input type="file" id="photoUpload" accept="image/*" style="position: absolute; opacity: 0; width: 0.1px; height: 0.1px; overflow: hidden; z-index: -1; pointer-events: none;">
-                    </label>
-                    <button type="button" class="polaroid-btn download-btn" id="btnDownloadCard" title="Download Keepsake Card as Image">💾 Save</button>
-                </div>
-            </div>
-
             <!-- Right: Interactive Surprises Panel -->
             <div class="side-celebration-panel">
                 <!-- Fortune Gift Box -->
@@ -343,18 +313,6 @@
                 </select>
             </div>
 
-            <div class="form-group">
-                <label for="inputPhoto">Birthday Person's Photo (Optional)</label>
-                <div class="photo-input-group">
-                    <input type="text" id="inputPhoto" class="form-input" placeholder="Paste image link (https://...)" autocomplete="off">
-                    <label class="btn-modal-upload" for="modalPhotoUpload" title="Upload photo from phone or computer">
-                        📷 Upload
-                        <input type="file" id="modalPhotoUpload" accept="image/*" style="position: absolute; opacity: 0; width: 0.1px; height: 0.1px; overflow: hidden; z-index: -1; pointer-events: none;">
-                    </label>
-                </div>
-                <p class="field-hint">Paste an image link or upload directly from your phone gallery or computer!</p>
-            </div>
-
             <div class="share-link-box">
                 <input type="text" id="shareLinkInput" class="share-link-input" readonly aria-label="Generated shareable link">
                 <button type="button" class="btn-copy" id="btnCopyLink">📋 Copy Link</button>
@@ -372,9 +330,6 @@
     <footer>
         <p>Made with love & celebration magic ✨ • Happy Birthday To You!</p>
     </footer>
-
-    <!-- HIDDEN CANVAS FOR HIGH-RES KEEPSAKE CARD EXPORT -->
-    <canvas id="cardExportCanvas" width="800" height="960" style="display: none;"></canvas>
 
     <!-- JAVASCRIPT LOGIC -->
     <script src="audio-synth.js"></script>
